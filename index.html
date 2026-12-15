@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulacro CLF-C02</title>
+<meta name="claude:search" content="Simulador de examen de práctica para la certificación AWS Certified Cloud Practitioner (CLF-C02), en español. 65 preguntas de opción única y múltiple con temporizador de 80 minutos, marcado para revisión y pantalla de revisión al estilo de un centro de pruebas. Al terminar muestra la puntuación estimada sobre 1000, el rendimiento por dominio y la corrección explicada de cada error con consejos de estudio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eceef1,#12151a);--panel:light-dark(#ffffff,#1b1f26);--ink:light-dark(#121418,#e9ebef);--mute:light-dark(#555e6a,#9ea7b3);
+--line:light-dark(#d3d8de,#2f353e);--bar:#1c2530;--bar2:light-dark(#dfe3e8,#232a33);--acc:light-dark(#0b5cad,#62a8f2);--accbg:light-dark(#e5effa,#16273b);
+--flag:light-dark(#c4640f,#f0a04b);--ok:light-dark(#1b7a3d,#4cc27a);--okbg:light-dark(#e6f4ea,#13281b);--bad:light-dark(#bd3027,#ff7a6e);--badbg:light-dark(#fbe9e7,#2e1715);--hi:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 20px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:root:not([data-theme=light]) button.pri{color:light-dark(#fff,#0b1724)}
+button.ghost{background:transparent}
+button:focus-visible,input:focus-visible+span,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+button[hidden]{display:none}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 18px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:21px;line-height:1.2;margin:34px 0 14px;font-weight:800}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(16px,4vw)}
+.small{font-size:13.5px;color:var(--mute)}
+
+/* intro */
+.intro{min-height:100%;padding:clamp(20px,5vw,56px) 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(20px,4vw,44px)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0}
+.facts div{background:var(--panel);padding:14px 16px}
+.facts dt{font-size:13.5px;color:var(--mute)}.facts dd{margin:0;font-size:24px;font-weight:800}
+.drow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.drow b{font-weight:600}.track{height:14px;background:var(--bar2);border-radius:3px;position:relative}
+.fill{height:100%;border-radius:3px;background:var(--acc)}
+.drow .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.rules{padding-left:1.2em;margin:0}.rules li{margin:4px 0}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+@media(max-width:600px){.drow{grid-template-columns:minmax(0,1fr) 4em}.drow .track{grid-column:1/-1;grid-row:2}}
+
+/* exam shell */
+.shell{height:100%;display:flex;flex-direction:column}
+.top{background:var(--bar);color:#f2f4f7;display:flex;align-items:center;gap:14px;padding:10px max(16px,2vw);flex-wrap:wrap}
+.top .brand{font-weight:800;font-size:16px}.top .sp{flex:1}
+.top .cnt{font-size:15px;color:#c9d1db}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:17px;background:#0f151c;border:1px solid #3a4655;border-radius:6px;padding:6px 12px;white-space:nowrap}
+.timer.warn{background:#7a1d16;border-color:#d5473b}
+.tool{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px max(16px,2vw);background:var(--bar2);border-bottom:1px solid var(--line)}
+.tool .sp{flex:1}
+.flagbox{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:6px;cursor:pointer;font-weight:600}
+.flagbox input{width:20px;height:20px;accent-color:var(--flag)}
+.flagbox svg{width:18px;height:18px;fill:var(--flag)}
+.prog{height:4px;background:var(--line)}.prog i{display:block;height:100%;background:var(--acc)}
+.qa{flex:1;overflow:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 40px}
+.qbox{max-width:880px;margin:0 auto}
+.qn{font-weight:800;font-size:15px;color:var(--mute);margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.qn .fl{color:var(--flag);display:inline-flex;gap:4px;align-items:center}
+.qn .fl svg{width:14px;height:14px;fill:currentColor}
+.qt{font-size:18px;line-height:1.55;margin:0 0 22px;font-weight:500}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;align-items:start;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;font-size:16.5px}
+.opt:hover{border-color:var(--acc)}
+.opt.on{border-color:var(--acc);background:var(--accbg);box-shadow:inset 3px 0 0 var(--acc)}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc)}
+.opt .L{font-weight:800;color:var(--mute);width:1.2em}
+.foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px max(16px,2vw);background:var(--panel);border-top:1px solid var(--line)}
+.foot .sp{flex:1}
+
+/* review */
+.rvh{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:baseline;margin-bottom:16px}
+.rvh h2{margin:0}
+.leg{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin:0 0 16px}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:14px;height:14px;border-radius:3px;border:1px solid var(--line);display:inline-block}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.filt button{min-height:40px;padding:0 14px}
+.filt button.on{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.cell{min-height:52px;padding:0;position:relative;font-variant-numeric:tabular-nums;font-weight:700}
+.cell.ans{background:var(--accbg);border-color:var(--acc)}
+.cell.un{background:var(--panel);border-style:dashed;color:var(--mute)}
+.cell .f{position:absolute;top:3px;right:4px;width:12px;height:12px;fill:var(--flag)}
+i.ans{background:var(--accbg);border-color:var(--acc)!important}i.un{border-style:dashed!important}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(10,14,20,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg{background:var(--panel);border-radius:10px;max-width:480px;width:100%;padding:26px;border:1px solid var(--line)}
+.dlg h3{margin:0 0 10px;font-size:20px}.dlg p{margin:0 0 6px}
+.dlg .acts{margin-top:20px;justify-content:flex-end}
+
+/* results */
+.res{min-height:100%}
+.hero{background:var(--bar);color:#f2f4f7;padding:clamp(26px,5vw,56px) 0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.verdict{font-size:18px;font-weight:700;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px}
+.verdict.p{background:#1f6b3a}.verdict.f{background:#8d2a22}
+.big{font-size:clamp(64px,11vw,120px);font-weight:800;line-height:1;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+.big small{font-size:.3em;color:#aab4c0;font-weight:600}
+.gauge{position:relative;height:16px;background:#33404f;border-radius:4px;margin:18px 0 28px;max-width:560px}
+.gauge i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.gauge b{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--hi);left:66.67%}
+.gauge span{position:absolute;top:24px;left:66.67%;transform:translateX(-50%);font-size:13px;color:#d6dde6;white-space:nowrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#3a4655;border:1px solid #3a4655;border-radius:8px;overflow:hidden}
+.stats div{background:var(--bar);padding:14px 16px}
+.stats dt{font-size:13.5px;color:#aab4c0}.stats dd{margin:0;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.stats dd small{font-size:14px;color:#aab4c0;font-weight:600}
+.hero .acts{margin-top:22px}
+.hero button{background:transparent;color:#f2f4f7;border-color:#56647a}
+.hero button.pri{background:var(--hi);border-color:var(--hi);color:#121418}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.sec{padding:8px 0 10px}
+.dom{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 9.5em;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.dom .nm b{display:block;font-weight:700}.dom .nm span{font-size:13.5px;color:var(--mute)}
+.dom .track{height:22px}
+.dom .fill.g{background:var(--ok)}.dom .fill.r{background:var(--bad)}
+.dom .mk{position:absolute;top:-4px;bottom:-4px;left:70%;width:2px;background:var(--ink);opacity:.55}
+.dom .st{font-size:14px;font-weight:700;text-align:right}
+.dom .st em{display:block;font-style:normal;font-size:22px;font-variant-numeric:tabular-nums}
+.st.g{color:var(--ok)}.st.r{color:var(--bad)}
+@media(max-width:640px){.dom{grid-template-columns:minmax(0,1fr) auto}.dom .track{grid-column:1/-1;grid-row:2}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.box h3{margin:0 0 10px;font-size:17px}
+.box ul{margin:0;padding-left:1.15em}.box li{margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.chip b{color:var(--bad);margin-left:4px}
+.it{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:14px;border-left:5px solid var(--line)}
+.it.good{border-left-color:var(--ok)}.it.bad{border-left-color:var(--bad)}
+.ih{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:14px}
+.ih .n{font-weight:800}.tag{background:var(--bar2);border-radius:4px;padding:2px 8px;color:var(--mute)}
+.ih .r{margin-left:auto;font-weight:800}.r.g{color:var(--ok)}.r.b{color:var(--bad)}
+.it .qt{font-size:16.5px;margin-bottom:12px}
+.ro{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}
+.ro li{padding:9px 12px;border-radius:6px;border:1px solid var(--line);display:grid;grid-template-columns:1.4em minmax(0,1fr) auto;gap:8px;font-size:15.5px}
+.ro li .L{font-weight:800;color:var(--mute)}
+.ro li.c{background:var(--okbg);border-color:var(--ok)}.ro li.w{background:var(--badbg);border-color:var(--bad)}
+.ro li em{font-style:normal;font-size:13px;font-weight:800;white-space:nowrap}
+.ro li.c em{color:var(--ok)}.ro li.w em{color:var(--bad)}
+.ex,.tip{font-size:15.5px;padding:12px 14px;border-radius:6px;margin-top:8px}
+.ex{background:var(--bar2)}.tip{background:var(--accbg);border-left:3px solid var(--acc)}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:10px}
+.endacts{display:flex;flex-wrap:wrap;gap:12px;padding:24px 0 56px}
+@media (prefers-reduced-motion:no-preference){.timer.warn{animation:bl 1s steps(2) infinite}@keyframes bl{50%{border-color:#ff9c92}}}
+</style>
+</head>
+<body>
+<div id="app" style="height:100%"><p class="wrap" style="padding-top:40px">Cargando el simulacro…</p></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="flg" viewBox="0 0 24 24"><path d="M5 2h2v20H5zM8 3h11l-2.5 4.5L19 12H8z"/></symbol></svg>
+<script>
+{
+const Q=[
+/* ---------- Dominio 1: Conceptos de la nube (16) ---------- */
+{d:1,k:"Ventajas de la nube",q:"Una startup quiere lanzar su producto sin invertir por adelantado en servidores ni centros de datos, y pagar solo por los recursos que realmente consume. ¿Qué ventaja de la nube de AWS describe mejor este escenario?",o:["Cambiar gastos de capital (CapEx) por gastos variables","Beneficiarse de economías de escala masivas","Aumentar la velocidad y la agilidad","Llegar a todo el mundo en minutos"],a:[0],e:"Pagar por uso en lugar de comprar hardware por adelantado es la ventaja «cambiar gasto de capital por gasto variable». Las economías de escala explican por qué AWS puede bajar precios; la agilidad se refiere a la rapidez para experimentar; el alcance global, a desplegar en varias regiones en minutos.",t:"«Sin inversión inicial» o «pagar solo por lo que usas» → CapEx a gasto variable (OpEx)."},
+{d:1,k:"Ventajas de la nube",q:"AWS puede ofrecer precios de pago por uso más bajos que los que una empresa conseguiría por su cuenta, porque agrega el uso de cientos de miles de clientes. ¿Cómo se llama esta ventaja?",o:["Dejar de adivinar la capacidad","Beneficiarse de economías de escala masivas","Cambiar gasto fijo por gasto variable","Dejar de gastar dinero en mantener centros de datos"],a:[1],e:"El uso agregado de muchos clientes permite a AWS comprar y operar a gran escala y trasladar el ahorro en precios más bajos: economías de escala. Las demás son ventajas reales, pero no explican por qué baja el precio unitario.",t:"«Uso agregado de muchos clientes» o «precios más bajos por el volumen de AWS» → economías de escala."},
+{d:1,k:"AWS Well-Architected",q:"¿Qué pilar del AWS Well-Architected Framework se centra en la capacidad de una carga de trabajo para recuperarse de fallos de infraestructura o de servicio y adquirir recursos dinámicamente para satisfacer la demanda?",o:["Excelencia operativa","Eficiencia del rendimiento","Fiabilidad","Seguridad"],a:[2],e:"Fiabilidad trata de que la carga funcione de forma correcta y consistente: recuperación automática de fallos, pruebas de recuperación y escalado horizontal. Eficiencia del rendimiento se ocupa de usar los recursos de cómputo de forma eficiente; Excelencia operativa, de ejecutar y supervisar sistemas y mejorar los procesos.",t:"Recuperarse de fallos, multi-AZ, copias de seguridad, recuperación ante desastres → Fiabilidad. Elegir el recurso adecuado para rendir mejor → Eficiencia del rendimiento."},
+{d:1,k:"AWS Well-Architected",q:"Una empresa quiere minimizar el impacto ambiental de sus cargas de trabajo maximizando la utilización de los recursos aprovisionados y reduciendo los recursos ociosos. ¿Qué pilar del Well-Architected Framework aborda este objetivo?",o:["Optimización de costes","Sostenibilidad","Eficiencia del rendimiento","Fiabilidad"],a:[1],e:"Sostenibilidad (el sexto pilar) se centra en reducir el impacto ambiental: maximizar la utilización, usar hardware eficiente y servicios gestionados. Optimización de costes también elimina recursos ociosos, pero su objetivo es el gasto, no el medio ambiente.",t:"Los 6 pilares: Excelencia operativa, Seguridad, Fiabilidad, Eficiencia del rendimiento, Optimización de costes y Sostenibilidad. Medio ambiente o huella de carbono → Sostenibilidad."},
+{d:1,k:"AWS Well-Architected",q:"Un equipo define su infraestructura como código, realiza cambios pequeños, frecuentes y reversibles, y revisa periódicamente sus procedimientos operativos. ¿Qué pilar del Well-Architected Framework están aplicando?",o:["Excelencia operativa","Fiabilidad","Seguridad","Optimización de costes"],a:[0],e:"Los principios de diseño de Excelencia operativa incluyen: realizar las operaciones como código, hacer cambios pequeños, frecuentes y reversibles, refinar los procedimientos con frecuencia y anticipar los fallos. Aunque esto también mejora la fiabilidad, el pilar que define estas prácticas es Excelencia operativa.",t:"«Operaciones como código», «runbooks», «aprender de los fallos operativos» → Excelencia operativa."},
+{d:1,k:"Elasticidad y escalabilidad",q:"Una tienda online recibe picos de tráfico impredecibles durante las promociones. Quiere que su infraestructura añada capacidad automáticamente durante los picos y la elimine cuando el tráfico baje, para no pagar por recursos ociosos. ¿Qué concepto describe mejor esta capacidad?",o:["Alta disponibilidad","Tolerancia a fallos","Elasticidad","Agilidad"],a:[2],e:"La elasticidad es la capacidad de aumentar y reducir recursos automáticamente según la demanda (por ejemplo con Amazon EC2 Auto Scaling). La alta disponibilidad y la tolerancia a fallos tratan de mantener el servicio ante fallos, no de ajustar la capacidad a la demanda.",t:"Escalabilidad = poder crecer. Elasticidad = crecer y DECRECER automáticamente según la demanda."},
+{d:1,k:"Alta disponibilidad",q:"Una empresa ejecuta una aplicación web en una sola instancia de Amazon EC2. ¿Qué DOS acciones mejorarían la disponibilidad de la aplicación? (Elija DOS.)",o:["Desplegar instancias en varias zonas de disponibilidad","Cambiar a un tipo de instancia más grande","Colocar un Elastic Load Balancer delante de varias instancias","Comprar una instancia reservada para la instancia actual","Mover la instancia a una subred privada"],a:[0,2],e:"Repartir varias instancias entre zonas de disponibilidad y distribuir el tráfico con Elastic Load Balancing elimina el punto único de fallo. Una instancia más grande sigue siendo un único punto de fallo; una instancia reservada solo cambia el precio; una subred privada mejora la seguridad, no la disponibilidad.",t:"Alta disponibilidad casi siempre = varias AZ + balanceador de carga (+ Auto Scaling). Escalar verticalmente no elimina el punto único de fallo."},
+{d:1,k:"Modelos de despliegue",q:"Un banco debe mantener algunos sistemas centrales en su propio centro de datos por motivos regulatorios, pero quiere usar AWS para nuevas aplicaciones conectadas a esos sistemas. ¿Qué modelo de despliegue en la nube describe esta arquitectura?",o:["Todo en la nube (cloud-native)","Local (on-premises) o nube privada","Híbrido","Multirregión"],a:[2],e:"El modelo híbrido conecta la infraestructura local con recursos en la nube (por ejemplo mediante AWS Direct Connect o una VPN). «Todo en la nube» implica no tener centro de datos propio; on-premises sería no usar AWS; multirregión es una estrategia dentro de la nube, no un modelo de despliegue.",t:"Los tres modelos del examen son: en la nube, híbrido y local (on-premises). «Parte local + parte en AWS» → híbrido."},
+{d:1,k:"AWS Cloud Adoption Framework",q:"Durante la migración a la nube, una empresa detecta que sus empleados carecen de habilidades en la nube y que la cultura de la organización se resiste al cambio. ¿Qué perspectiva del AWS Cloud Adoption Framework (AWS CAF) aborda principalmente estos desafíos?",o:["Gobernanza","Personas","Plataforma","Operaciones"],a:[1],e:"La perspectiva Personas hace de puente entre tecnología y negocio: cultura, estructura organizativa, liderazgo, formación y transformación de la plantilla. Gobernanza orquesta las iniciativas y gestiona los riesgos; Plataforma y Operaciones son perspectivas técnicas.",t:"AWS CAF tiene 6 perspectivas. De negocio: Negocio, Personas, Gobernanza. Técnicas: Plataforma, Seguridad, Operaciones. Formación, cultura, talento → Personas."},
+{d:1,k:"AWS Cloud Adoption Framework",q:"¿Qué perspectiva del AWS CAF ayuda a orquestar las iniciativas en la nube maximizando los beneficios para la organización y minimizando los riesgos de la transformación, e incluye la gestión financiera de la nube?",o:["Negocio","Seguridad","Gobernanza","Personas"],a:[2],e:"Gobernanza incluye la gestión de programas y proyectos, la gestión de beneficios y riesgos, la gestión financiera de la nube y la gobernanza de datos. Negocio se centra en que las inversiones en la nube aceleren los resultados empresariales; Seguridad, en la confidencialidad, integridad y disponibilidad.",t:"«Orquestar», «riesgos», «gestión financiera de la nube» → Gobernanza. «Estrategia y resultados de negocio» → Negocio."},
+{d:1,k:"Estrategias de migración",q:"Una empresa migra su base de datos MySQL local a Amazon RDS for MySQL para dejar de gestionar parches y copias de seguridad, sin cambiar el código de la aplicación. ¿Qué estrategia de migración está usando?",o:["Realojar (Rehost)","Redefinir la plataforma (Replatform)","Refactorizar (Refactor)","Recomprar (Repurchase)"],a:[1],e:"Replatform («lift, tinker and shift») hace optimizaciones puntuales, como pasar a un servicio gestionado, sin cambiar la arquitectura principal. Rehost («lift and shift») movería el servidor tal cual a EC2; Refactor rediseña la aplicación (por ejemplo a serverless); Repurchase cambia a otro producto, normalmente SaaS.",t:"Las 7 R: Retire, Retain, Rehost, Relocate, Repurchase, Replatform, Refactor. Pasar a un servicio gestionado sin tocar el código → Replatform."},
+{d:1,k:"Estrategias de migración",q:"Una empresa decide abandonar su CRM instalado en servidores propios y sustituirlo por un producto CRM ofrecido como software como servicio (SaaS). ¿Qué estrategia de migración describe esta decisión?",o:["Retirar (Retire)","Recomprar (Repurchase)","Realojar (Rehost)","Reubicar (Relocate)"],a:[1],e:"Repurchase («drop and shop») consiste en pasar a un producto diferente, normalmente SaaS. Retire es apagar aplicaciones que ya no se necesitan; Rehost mueve servidores sin cambios; Relocate traslada infraestructura (por ejemplo VMware) a la nube sin comprar hardware nuevo.",t:"Cambiar a otro producto o licencia, sobre todo SaaS → Repurchase."},
+{d:1,k:"Migración de datos",q:"Una empresa necesita transferir 70 TB de datos a Amazon S3. Su conexión a Internet es de 100 Mbps y la transferencia por red tardaría más de dos meses. ¿Cuál es la solución MÁS rápida y rentable?",o:["AWS Direct Connect","AWS Snowball Edge","Amazon S3 Transfer Acceleration","AWS Site-to-Site VPN"],a:[1],e:"Snowball Edge es un dispositivo físico que AWS envía al cliente para copiar los datos localmente y devolverlo, sin depender de la red. Direct Connect tarda semanas en aprovisionarse y es una conexión permanente; Transfer Acceleration y la VPN siguen limitadas por el ancho de banda disponible.",t:"Decenas de TB o más + poco ancho de banda o plazo corto → dispositivos AWS Snow (Snowball Edge)."},
+{d:1,k:"Principios de diseño",q:"Un arquitecto coloca una cola de Amazon SQS entre el nivel web y el nivel de procesamiento para que un fallo en el procesamiento no afecte a la recepción de pedidos. ¿Qué principio de diseño en la nube está aplicando?",o:["Escalado vertical","Acoplamiento débil (desacoplar componentes)","Aprovisionamiento para la capacidad máxima","Arquitectura monolítica"],a:[1],e:"Desacoplar componentes con colas o mensajería permite que cada parte falle, escale y evolucione de forma independiente. El escalado vertical aumenta el tamaño de un recurso; aprovisionar para el pico va contra el modelo de la nube; un monolito es lo contrario del desacoplamiento.",t:"Amazon SQS, Amazon SNS o Amazon EventBridge en una arquitectura → acoplamiento débil."},
+{d:1,k:"Economía de la nube",q:"¿Qué DOS costes se reducen o eliminan directamente al trasladar cargas de trabajo de un centro de datos propio a AWS? (Elija DOS.)",o:["Compra y renovación del hardware de servidores","Electricidad y refrigeración del centro de datos","Desarrollo del código de la aplicación","Formación del personal en tecnologías nuevas","Licencias de software de terceros"],a:[0,1],e:"Con AWS dejas de comprar hardware y de pagar la energía, la refrigeración y el espacio físico: son costes que asume AWS. El desarrollo de la aplicación y la formación siguen siendo tuyos, y las licencias de terceros normalmente se siguen pagando (por ejemplo con BYOL o incluidas en el precio).",t:"Costes que desaparecen al migrar: hardware, instalaciones, energía, refrigeración, seguridad física. Costes que permanecen: personal, desarrollo, licencias."},
+{d:1,k:"Optimización de costes",q:"Una empresa analiza sus instancias de Amazon EC2 y descubre que la mayoría usan menos del 10 % de CPU. Decide cambiarlas por tipos de instancia más pequeños. ¿Cómo se llama esta práctica?",o:["Escalado horizontal","Ajuste de tamaño (rightsizing)","Alta disponibilidad","Desacoplamiento"],a:[1],e:"El rightsizing ajusta el tipo y el tamaño de los recursos a la carga real, una práctica clave del pilar de Optimización de costes. AWS Compute Optimizer y Cost Explorer dan recomendaciones de rightsizing. El escalado horizontal añade o quita instancias; no cambia su tamaño.",t:"Recursos infrautilizados → rightsizing (AWS Compute Optimizer). Es uno de los primeros pasos para optimizar costes."},
+/* ---------- Dominio 2: Seguridad y conformidad (19) ---------- */
+{d:2,k:"Responsabilidad compartida",q:"Según el modelo de responsabilidad compartida de AWS, ¿cuál de las siguientes tareas es responsabilidad del cliente cuando usa Amazon EC2?",o:["Aplicar parches al hipervisor","Aplicar parches y actualizaciones al sistema operativo invitado","Mantener la seguridad física de los centros de datos","Sustituir los discos defectuosos del hardware"],a:[1],e:"EC2 es infraestructura como servicio: el cliente gestiona el sistema operativo invitado, las aplicaciones, los grupos de seguridad y los datos. AWS se encarga del hipervisor, el hardware y la seguridad física (la seguridad DE la nube).",t:"Cuanto más gestionado es el servicio, menos responsabilidad tiene el cliente. EC2 (IaaS): el cliente parchea el SO. RDS o Lambda: AWS parchea el SO."},
+{d:2,k:"Responsabilidad compartida",q:"Una empresa usa Amazon RDS para su base de datos. ¿Qué tarea es responsabilidad de AWS?",o:["Configurar los grupos de seguridad que permiten el acceso a la base de datos","Crear y gestionar los usuarios y permisos de la base de datos","Aplicar parches al sistema operativo subyacente y al motor de base de datos","Decidir si se activa el cifrado en reposo"],a:[2],e:"En RDS, AWS gestiona el sistema operativo del host y la instalación y los parches del motor de base de datos (en la ventana de mantenimiento que elijas). El cliente sigue siendo responsable del acceso de red (grupos de seguridad), de los usuarios de la base de datos, de activar el cifrado y de sus datos.",t:"En los servicios gestionados, el cliente siempre conserva: sus datos, la gestión del acceso (IAM, usuarios) y la configuración de red y cifrado."},
+{d:2,k:"Responsabilidad compartida",q:"¿Qué DOS controles se consideran «controles compartidos» en el modelo de responsabilidad compartida de AWS? (Elija DOS.)",o:["Gestión de parches","Controles físicos y ambientales","Concienciación y formación","Protección de los servicios y comunicaciones del cliente","Mantenimiento del hardware de red de las regiones"],a:[0,2],e:"Los controles compartidos son la gestión de parches, la gestión de la configuración y la concienciación y formación: AWS los aplica a su infraestructura y el cliente a sus propios recursos. Los controles físicos y ambientales son heredados (solo AWS); la protección de servicios y comunicaciones o la seguridad por zonas son específicos del cliente.",t:"Controles compartidos = parches, configuración y formación. Heredados = físicos y ambientales."},
+{d:2,k:"Usuario raíz",q:"¿Qué DOS tareas requieren iniciar sesión como usuario raíz de la cuenta de AWS? (Elija DOS.)",o:["Cerrar la cuenta de AWS","Crear un usuario de IAM con permisos de administrador","Cambiar el plan de AWS Support","Lanzar una instancia de Amazon EC2","Consultar los informes de AWS Cost Explorer"],a:[0,2],e:"Algunas tareas solo las puede hacer el usuario raíz: cerrar la cuenta, cambiar el plan de AWS Support, cambiar la configuración de la cuenta (correo, contraseña raíz), restaurar permisos de IAM o activar el acceso de IAM a la facturación. Crear usuarios, lanzar instancias o consultar Cost Explorer pueden hacerse con identidades de IAM.",t:"Buenas prácticas del usuario raíz: activar MFA, no crear claves de acceso y no usarlo para tareas diarias. Las tareas exclusivas más preguntadas: cerrar la cuenta y cambiar el plan de soporte."},
+{d:2,k:"IAM",q:"Un administrador concede a un desarrollador únicamente los permisos necesarios para leer objetos de un bucket concreto de Amazon S3, y nada más. ¿Qué buena práctica de seguridad está aplicando?",o:["Defensa en profundidad","Principio de privilegio mínimo","Separación de funciones","Autenticación multifactor"],a:[1],e:"El privilegio mínimo consiste en conceder solo los permisos imprescindibles para realizar una tarea. La defensa en profundidad aplica seguridad en varias capas; la separación de funciones reparte las tareas críticas entre personas distintas; MFA añade un segundo factor de autenticación.",t:"«Solo los permisos necesarios» → privilegio mínimo. Empieza con permisos mínimos y amplía solo cuando haga falta."},
+{d:2,k:"IAM",q:"Una aplicación que se ejecuta en una instancia de Amazon EC2 necesita escribir archivos en un bucket de Amazon S3. ¿Cuál es la forma MÁS segura de concederle acceso?",o:["Guardar las claves de acceso de un usuario de IAM en un archivo de configuración de la instancia","Asociar a la instancia un rol de IAM con una política que permita escribir en el bucket","Hacer público el bucket de S3","Usar las credenciales del usuario raíz en la aplicación"],a:[1],e:"Los roles de IAM proporcionan credenciales temporales que se rotan automáticamente, sin guardar claves en la instancia. Las claves de acceso almacenadas pueden filtrarse; un bucket público expone los datos a todo el mundo; el usuario raíz nunca debe usarse en aplicaciones.",t:"Un servicio de AWS que necesita acceder a otro → rol de IAM. Las claves de acceso a largo plazo casi siempre son la respuesta incorrecta."},
+{d:2,k:"Gestión de identidades",q:"Una empresa con 30 cuentas de AWS en AWS Organizations quiere que sus empleados inicien sesión una sola vez con sus credenciales corporativas y accedan a todas las cuentas que les correspondan. ¿Qué servicio debe usar?",o:["Amazon Cognito","AWS IAM Identity Center","Usuarios de IAM en cada cuenta","Políticas de control de servicios (SCP)"],a:[1],e:"AWS IAM Identity Center (sucesor de AWS Single Sign-On) ofrece inicio de sesión único en varias cuentas de AWS y aplicaciones, y se integra con proveedores de identidad corporativos. Amazon Cognito gestiona a los usuarios finales de aplicaciones web y móviles, no a empleados. Crear usuarios de IAM en cada cuenta no escala, y las SCP limitan permisos, no autentican.",t:"Empleados + varias cuentas + inicio de sesión único → IAM Identity Center. Usuarios finales de una app web o móvil → Amazon Cognito."},
+{d:2,k:"Gestión de identidades",q:"Un equipo desarrolla una aplicación móvil y necesita añadir registro de usuarios, inicio de sesión y la opción de entrar con cuentas de Google o Facebook. ¿Qué servicio de AWS cumple este requisito?",o:["AWS IAM","Amazon Cognito","AWS IAM Identity Center","AWS Secrets Manager"],a:[1],e:"Amazon Cognito proporciona registro, inicio de sesión y control de acceso para aplicaciones web y móviles, con federación de proveedores sociales (Google, Facebook, Apple) y SAML. IAM gestiona las identidades que acceden a los recursos de AWS, no a los usuarios finales de tu aplicación.",t:"Usuarios de TU aplicación (clientes) → Cognito. Personas o servicios que administran AWS → IAM."},
+{d:2,k:"Detección de amenazas",q:"¿Qué servicio de AWS analiza de forma continua los registros de AWS CloudTrail, los registros de flujo de VPC y los registros de DNS para detectar actividad maliciosa, como instancias que se comunican con direcciones IP conocidas de minería de criptomonedas?",o:["Amazon Inspector","Amazon GuardDuty","Amazon Macie","AWS Config"],a:[1],e:"Amazon GuardDuty es un servicio de detección inteligente de amenazas que usa aprendizaje automático e inteligencia de amenazas sobre CloudTrail, VPC Flow Logs y DNS. Inspector busca vulnerabilidades de software; Macie descubre datos sensibles en S3; Config registra cambios de configuración.",t:"Amenazas, actividad maliciosa, cuentas comprometidas → GuardDuty. Vulnerabilidades (CVE) → Inspector."},
+{d:2,k:"Gestión de vulnerabilidades",q:"El equipo de seguridad quiere escanear automáticamente sus instancias de Amazon EC2 y sus imágenes de contenedor en Amazon ECR en busca de vulnerabilidades de software conocidas (CVE) y de exposición de red no deseada. ¿Qué servicio debe usar?",o:["Amazon GuardDuty","AWS Shield","Amazon Inspector","AWS Trusted Advisor"],a:[2],e:"Amazon Inspector evalúa automáticamente instancias EC2, imágenes de ECR y funciones Lambda en busca de vulnerabilidades y exposición de red. GuardDuty detecta comportamientos maliciosos, no CVE; Shield protege contra DDoS; Trusted Advisor revisa buenas prácticas de la cuenta.",t:"«Vulnerabilidades» o «CVE» apunta casi siempre a Amazon Inspector."},
+{d:2,k:"Protección de datos",q:"Una empresa almacena millones de documentos en Amazon S3 y necesita identificar automáticamente cuáles contienen información de identificación personal (PII), como números de tarjeta de crédito. ¿Qué servicio debe usar?",o:["Amazon Macie","Amazon Detective","AWS Artifact","Amazon GuardDuty"],a:[0],e:"Amazon Macie usa aprendizaje automático y coincidencia de patrones para descubrir y proteger datos sensibles en Amazon S3. Detective investiga la causa raíz de los hallazgos de seguridad; Artifact proporciona informes de conformidad; GuardDuty detecta amenazas.",t:"Datos sensibles o PII + S3 → Macie."},
+{d:2,k:"Protección contra DDoS",q:"Una empresa de comercio electrónico necesita protección avanzada contra DDoS, acceso 24/7 al equipo de respuesta ante DDoS de AWS y protección frente a los cargos de escalado provocados por un ataque. ¿Qué servicio debe contratar?",o:["AWS Shield Standard","AWS Shield Advanced","AWS WAF","AWS Firewall Manager"],a:[1],e:"Shield Advanced añade detección avanzada, acceso al AWS Shield Response Team (SRT) y protección de costes frente a picos de uso causados por DDoS. Shield Standard es gratuito y automático, pero sin SRT ni protección de costes. WAF filtra tráfico web de capa 7; Firewall Manager administra reglas de forma centralizada.",t:"Shield Standard = gratis y automático para todos. Shield Advanced = de pago, con equipo de respuesta y protección de costes."},
+{d:2,k:"Seguridad de red",q:"Una aplicación web detrás de un Application Load Balancer está recibiendo ataques de inyección SQL y de cross-site scripting (XSS). ¿Qué servicio permite bloquear estas peticiones?",o:["Grupos de seguridad","Listas de control de acceso de red (ACL de red)","AWS WAF","AWS Shield Standard"],a:[2],e:"AWS WAF es un firewall de aplicaciones web que inspecciona las peticiones HTTP/HTTPS (capa 7) y bloquea patrones como la inyección SQL o XSS. Los grupos de seguridad y las ACL de red filtran por IP, puerto y protocolo, sin ver el contenido de la petición. Shield protege contra DDoS.",t:"Ataques a nivel de aplicación (inyección SQL, XSS, filtrado por cabeceras o país) → AWS WAF."},
+{d:2,k:"Seguridad de red",q:"¿Qué afirmación describe correctamente un grupo de seguridad de Amazon VPC?",o:["No tiene estado y se aplica a nivel de subred","Tiene estado, se aplica a nivel de instancia y solo admite reglas de permiso","Admite reglas de permiso y de denegación evaluadas por número de regla","Se aplica a toda la región de AWS"],a:[1],e:"Los grupos de seguridad tienen estado (el tráfico de respuesta se permite automáticamente), actúan a nivel de instancia (interfaz de red) y solo tienen reglas de permiso. Las ACL de red no tienen estado, actúan a nivel de subred y admiten reglas de permiso y de denegación evaluadas en orden numérico.",t:"Grupo de seguridad: instancia, con estado, solo «permitir». ACL de red: subred, sin estado, «permitir» y «denegar». Para bloquear una IP concreta → ACL de red."},
+{d:2,k:"Conformidad",q:"Un auditor pide a una empresa los informes SOC 2 y la certificación PCI DSS de AWS. ¿Dónde puede descargar la empresa estos documentos?",o:["AWS Trusted Advisor","AWS Artifact","AWS Audit Manager","AWS Security Hub"],a:[1],e:"AWS Artifact es el portal de autoservicio para descargar los informes de conformidad de AWS (SOC, PCI, ISO) y aceptar acuerdos como el BAA. Audit Manager ayuda a auditar TU uso de AWS recopilando evidencias; Security Hub agrega hallazgos de seguridad.",t:"Informes de conformidad de AWS → Artifact. Recopilar evidencias de tu propia cuenta para una auditoría → Audit Manager."},
+{d:2,k:"Cifrado",q:"Una empresa quiere crear y gestionar claves de cifrado que se integren de forma nativa con Amazon S3, Amazon EBS y Amazon RDS, y controlar su uso mediante políticas. ¿Qué servicio debe utilizar?",o:["AWS Key Management Service (AWS KMS)","AWS Secrets Manager","AWS Certificate Manager (ACM)","AWS Systems Manager Parameter Store"],a:[0],e:"AWS KMS crea y controla claves criptográficas, se integra con la mayoría de los servicios de AWS y registra su uso en CloudTrail. Secrets Manager guarda secretos como contraseñas; ACM gestiona certificados SSL/TLS para el cifrado en tránsito; Parameter Store guarda configuración.",t:"Claves de cifrado gestionadas → KMS. Hardware dedicado de un solo inquilino bajo tu control exclusivo → AWS CloudHSM."},
+{d:2,k:"Gestión de secretos",q:"Una aplicación usa credenciales para conectarse a una base de datos de Amazon RDS. La empresa quiere almacenarlas de forma segura y rotarlas automáticamente cada 30 días sin modificar el código. ¿Qué servicio cumple MEJOR estos requisitos?",o:["AWS Secrets Manager","AWS KMS","Variables de entorno en la instancia","Amazon S3 con cifrado"],a:[0],e:"AWS Secrets Manager almacena secretos cifrados y ofrece rotación automática integrada para bases de datos como Amazon RDS. KMS gestiona claves, no credenciales de bases de datos; las variables de entorno y los archivos en S3 no ofrecen rotación automática.",t:"«Rotación automática de credenciales» → Secrets Manager (Parameter Store no tiene rotación nativa)."},
+{d:2,k:"Auditoría y registro",q:"Un bucket de Amazon S3 de producción ha sido eliminado. El equipo de seguridad necesita saber qué usuario hizo la llamada a la API, cuándo y desde qué dirección IP. ¿Qué servicio proporciona esta información?",o:["Amazon CloudWatch","AWS CloudTrail","AWS Config","AWS X-Ray"],a:[1],e:"AWS CloudTrail registra la actividad de la cuenta y las llamadas a la API: quién, qué, cuándo y desde dónde. CloudWatch supervisa métricas y registros de rendimiento; Config registra el estado de configuración de los recursos; X-Ray traza peticiones dentro de las aplicaciones.",t:"«¿Quién hizo qué?» → CloudTrail. «¿Cómo está funcionando?» → CloudWatch. «¿Cómo estaba configurado y cumple las reglas?» → Config."},
+{d:2,k:"Auditoría y registro",q:"Una empresa necesita evaluar de forma continua si sus recursos de AWS cumplen las políticas internas (por ejemplo, que todos los volúmenes de EBS estén cifrados) y consultar el historial de cambios de configuración de cada recurso. ¿Qué servicio debe usar?",o:["AWS Config","AWS CloudTrail","Amazon Inspector","AWS Trusted Advisor"],a:[0],e:"AWS Config registra la configuración de los recursos a lo largo del tiempo y evalúa su conformidad con reglas. CloudTrail registra llamadas a la API, pero no evalúa reglas de conformidad sobre el estado de los recursos. Inspector busca vulnerabilidades; Trusted Advisor da recomendaciones generales.",t:"«Historial de configuración» o «reglas de conformidad de los recursos» → AWS Config."},
+/* ---------- Dominio 3: Tecnología y servicios (22) ---------- */
+{d:3,k:"Infraestructura global",q:"¿Qué es una zona de disponibilidad de AWS?",o:["Una ubicación de borde que almacena contenido en caché","Uno o varios centros de datos independientes con alimentación, red y conectividad redundantes dentro de una región","Una zona geográfica que agrupa varias regiones de AWS","Un centro de datos instalado en las instalaciones del cliente"],a:[1],e:"Una zona de disponibilidad (AZ) es uno o más centros de datos aislados físicamente, con energía y red redundantes, dentro de una región. La mayoría de las regiones tienen tres o más AZ. Las ubicaciones de borde sirven a CloudFront; el hardware en las instalaciones del cliente es AWS Outposts.",t:"Región > zonas de disponibilidad (normalmente 3 o más) > centros de datos. Las ubicaciones de borde son una red aparte para CloudFront, Route 53, etc."},
+{d:3,k:"Infraestructura global",q:"¿Qué DOS factores debe tener en cuenta una empresa al elegir la región de AWS para una nueva aplicación? (Elija DOS.)",o:["Requisitos legales y de soberanía de los datos","Proximidad a los usuarios para reducir la latencia","El número de usuarios de IAM de la cuenta","El navegador web que usan los clientes","El número de buckets de S3 existentes"],a:[0,1],e:"Los cuatro factores clave para elegir región son: conformidad normativa y soberanía de los datos, proximidad a los clientes (latencia), disponibilidad de los servicios en esa región y precio. IAM es un servicio global, y el navegador o el número de buckets no influyen.",t:"Factores de región: conformidad, latencia, servicios disponibles y precio (los precios varían entre regiones)."},
+{d:3,k:"Redes y entrega de contenido",q:"Una empresa de medios quiere distribuir vídeos e imágenes a usuarios de todo el mundo con baja latencia, almacenando el contenido en caché cerca de ellos. ¿Qué servicio debe usar?",o:["Amazon CloudFront","Amazon Route 53","AWS Direct Connect","Elastic Load Balancing"],a:[0],e:"Amazon CloudFront es la red de entrega de contenido (CDN) de AWS: almacena el contenido en caché en ubicaciones de borde de todo el mundo. Route 53 es DNS; Direct Connect es una conexión privada con tu centro de datos; ELB reparte tráfico dentro de una región.",t:"«Caché», «contenido estático», «ubicaciones de borde», «CDN» → CloudFront."},
+{d:3,k:"Redes y entrega de contenido",q:"Una empresa de videojuegos multijugador usa tráfico UDP y necesita mejorar el rendimiento global con direcciones IP estáticas anycast que dirijan a los jugadores a través de la red troncal de AWS. ¿Qué servicio debe usar?",o:["Amazon CloudFront","AWS Global Accelerator","Amazon Route 53","Interconexión de VPC (VPC peering)"],a:[1],e:"AWS Global Accelerator proporciona dos IP estáticas anycast y enruta el tráfico TCP o UDP por la red global de AWS hasta el punto de enlace óptimo. CloudFront está orientado a contenido HTTP(S) que se puede almacenar en caché; Route 53 resuelve DNS, pero no ofrece IP estáticas ni acelera el tráfico.",t:"UDP, IP estáticas, sin caché → Global Accelerator. Contenido HTTP en caché → CloudFront."},
+{d:3,k:"Infraestructura global",q:"Una fábrica necesita ejecutar servicios de AWS como Amazon EC2 y Amazon EBS dentro de sus propias instalaciones, con latencia muy baja hacia sus sistemas locales, usando las mismas API y herramientas de AWS. ¿Qué servicio debe usar?",o:["AWS Local Zones","AWS Wavelength","AWS Outposts","AWS Snowball Edge"],a:[2],e:"AWS Outposts lleva infraestructura y servicios de AWS totalmente gestionados a las instalaciones del cliente. Local Zones acerca servicios a grandes ciudades, pero en ubicaciones de AWS; Wavelength los integra en redes 5G de operadores; Snowball Edge sirve para transferir datos y para computación en el borde desconectada.",t:"AWS en TU centro de datos → Outposts. Cerca de una gran ciudad → Local Zones. Dentro de la red 5G → Wavelength."},
+{d:3,k:"Computación",q:"Un desarrollador quiere ejecutar código cada vez que se sube un archivo a Amazon S3, sin aprovisionar ni administrar servidores y pagando solo por el tiempo de ejecución. ¿Qué servicio debe usar?",o:["Amazon EC2","AWS Lambda","Amazon Lightsail","AWS Batch"],a:[1],e:"AWS Lambda ejecuta código en respuesta a eventos (como una subida a S3), escala automáticamente y se factura por número de invocaciones y duración. EC2 y Lightsail requieren gestionar servidores; AWS Batch ejecuta trabajos por lotes sobre recursos de cómputo aprovisionados.",t:"«Sin servidores» + «en respuesta a eventos» → Lambda (máximo 15 minutos por ejecución)."},
+{d:3,k:"Contenedores",q:"Una empresa quiere ejecutar contenedores Docker en Amazon ECS sin tener que aprovisionar, parchear ni escalar instancias de EC2. ¿Qué opción debe usar?",o:["AWS Fargate","Amazon EC2 con Auto Scaling","Amazon ECR","AWS Elastic Beanstalk"],a:[0],e:"AWS Fargate es un motor de cómputo sin servidor para contenedores que funciona con Amazon ECS y Amazon EKS. Con EC2 tendrías que gestionar las instancias; Amazon ECR es un registro para almacenar imágenes de contenedor, no para ejecutarlas.",t:"Contenedores sin gestionar servidores → Fargate. Almacenar imágenes → ECR. Orquestar → ECS o EKS (Kubernetes)."},
+{d:3,k:"Computación",q:"Un equipo quiere subir el código de su aplicación web Java y que AWS se encargue automáticamente del aprovisionamiento de capacidad, el balanceo de carga, el escalado y la supervisión, manteniendo acceso a los recursos subyacentes. ¿Qué servicio debe usar?",o:["AWS Elastic Beanstalk","AWS CloudFormation","Amazon EC2","AWS CodeBuild"],a:[0],e:"Elastic Beanstalk es una plataforma como servicio: subes el código y despliega y gestiona automáticamente EC2, Auto Scaling, ELB y la supervisión. CloudFormation también aprovisiona infraestructura, pero tienes que definirla tú en plantillas; con EC2 lo gestionarías todo tú; CodeBuild solo compila y prueba código.",t:"«Solo sube el código» → Elastic Beanstalk. «Plantillas de infraestructura como código» → CloudFormation."},
+{d:3,k:"Almacenamiento",q:"Por motivos regulatorios, una empresa debe conservar registros durante 10 años. Casi nunca se consultan y un tiempo de recuperación de hasta 12 horas es aceptable. ¿Qué clase de almacenamiento de Amazon S3 es la MÁS económica?",o:["S3 Standard-Infrequent Access","S3 Glacier Instant Retrieval","S3 Glacier Deep Archive","S3 One Zone-Infrequent Access"],a:[2],e:"S3 Glacier Deep Archive es la clase de almacenamiento más barata, diseñada para retención a largo plazo con recuperación en hasta 12 horas (estándar). Glacier Instant Retrieval ofrece acceso en milisegundos a mayor coste; las clases Infrequent Access son para datos de acceso poco frecuente que necesitan acceso inmediato.",t:"Cuanto más barato el almacenamiento, más lenta y cara la recuperación. Años de retención + horas de espera aceptables → Glacier Deep Archive."},
+{d:3,k:"Almacenamiento",q:"Una empresa almacena datos en Amazon S3 con patrones de acceso desconocidos o que cambian con el tiempo. Quiere optimizar costes automáticamente, sin impacto en el rendimiento ni sobrecarga operativa. ¿Qué clase de almacenamiento debe usar?",o:["S3 Standard","S3 Intelligent-Tiering","S3 Glacier Flexible Retrieval","S3 One Zone-Infrequent Access"],a:[1],e:"S3 Intelligent-Tiering mueve automáticamente los objetos entre niveles de acceso según su uso, sin cargos de recuperación. Standard no optimiza; Glacier Flexible Retrieval requiere restaurar los objetos; One Zone-IA guarda los datos en una sola AZ.",t:"«Patrones de acceso desconocidos o cambiantes» → S3 Intelligent-Tiering."},
+{d:3,k:"Almacenamiento",q:"Varias instancias de Amazon EC2 con Linux, repartidas en distintas zonas de disponibilidad, necesitan acceder a la vez a un mismo sistema de archivos compartido que crezca automáticamente. ¿Qué servicio debe usar?",o:["Amazon EBS","Almacén de instancias de Amazon EC2","Amazon EFS","Amazon S3 Glacier"],a:[2],e:"Amazon EFS es un sistema de archivos NFS totalmente gestionado y elástico que pueden montar a la vez miles de instancias en varias AZ. Un volumen de EBS vive en una sola AZ y normalmente se conecta a una instancia; el almacén de instancias es efímero; Glacier es para archivado.",t:"Archivos compartidos en Linux entre muchas instancias → EFS. Windows (SMB) → Amazon FSx for Windows File Server. Disco de una instancia → EBS."},
+{d:3,k:"Bases de datos",q:"Una aplicación de videojuegos necesita una base de datos NoSQL de clave-valor, sin servidor, con latencia de milisegundos de un solo dígito a cualquier escala. ¿Qué servicio debe usar?",o:["Amazon RDS","Amazon Aurora","Amazon DynamoDB","Amazon Redshift"],a:[2],e:"Amazon DynamoDB es una base de datos NoSQL de clave-valor y documentos, sin servidor y con rendimiento de milisegundos de un dígito a cualquier escala. RDS y Aurora son relacionales; Redshift es un almacén de datos para análisis.",t:"NoSQL, clave-valor, sin servidor → DynamoDB. Relacional (SQL, uniones, transacciones) → RDS o Aurora."},
+{d:3,k:"Bases de datos",q:"¿Qué base de datos relacional de AWS es compatible con MySQL y PostgreSQL, ofrece hasta cinco veces el rendimiento de MySQL estándar y replica seis copias de los datos en tres zonas de disponibilidad?",o:["Amazon RDS for MySQL","Amazon Aurora","Amazon DynamoDB","Amazon DocumentDB"],a:[1],e:"Amazon Aurora es la base de datos relacional de AWS compatible con MySQL y PostgreSQL, con alto rendimiento y almacenamiento distribuido que mantiene seis copias en tres AZ. RDS for MySQL es MySQL estándar gestionado; DocumentDB es compatible con MongoDB.",t:"«Compatible con MySQL/PostgreSQL» + «alto rendimiento» o «6 copias en 3 AZ» → Aurora."},
+{d:3,k:"Análisis de datos",q:"Una empresa quiere ejecutar consultas analíticas complejas sobre petabytes de datos estructurados históricos para inteligencia de negocio. ¿Qué servicio debe usar?",o:["Amazon RDS","Amazon DynamoDB","Amazon Redshift","Amazon ElastiCache"],a:[2],e:"Amazon Redshift es el almacén de datos (data warehouse) de AWS, optimizado para consultas analíticas (OLAP) sobre grandes volúmenes. RDS está orientado a transacciones (OLTP); DynamoDB es NoSQL; ElastiCache es una caché en memoria.",t:"«Data warehouse», «inteligencia de negocio», «petabytes de análisis» → Redshift."},
+{d:3,k:"Análisis de datos",q:"Un analista quiere ejecutar consultas SQL ad hoc directamente sobre archivos CSV y Parquet almacenados en Amazon S3, sin cargar los datos ni administrar infraestructura, y pagando por consulta. ¿Qué servicio debe usar?",o:["Amazon Athena","Amazon Redshift","Amazon EMR","Amazon Kinesis Data Streams"],a:[0],e:"Amazon Athena es un servicio de consultas interactivas sin servidor que usa SQL estándar sobre datos en S3 y se factura por los datos analizados. Redshift requiere un clúster o almacén aprovisionado; EMR ejecuta frameworks de big data como Spark y Hadoop; Kinesis procesa datos en streaming.",t:"«SQL sobre S3» + «sin servidor» → Athena."},
+{d:3,k:"Redes",q:"¿Qué convierte una subred de Amazon VPC en una subred pública?",o:["Tener una gateway NAT en la subred","Que su tabla de rutas tenga una ruta hacia una gateway de Internet","Que sus instancias tengan un grupo de seguridad que permita el puerto 443","Estar en una zona de disponibilidad diferente"],a:[1],e:"Una subred es pública cuando su tabla de rutas dirige el tráfico de Internet (0.0.0.0/0) a una gateway de Internet. La gateway NAT permite a las subredes PRIVADAS salir a Internet sin aceptar conexiones entrantes; los grupos de seguridad filtran tráfico, pero no definen si una subred es pública.",t:"Pública = ruta a una gateway de Internet. Privada que necesita salir a Internet = ruta a una gateway NAT."},
+{d:3,k:"Redes",q:"Una empresa necesita una conexión de red privada y dedicada entre su centro de datos y AWS, con ancho de banda constante y que no pase por Internet público. ¿Qué servicio debe usar?",o:["AWS Site-to-Site VPN","AWS Direct Connect","Amazon CloudFront","AWS Client VPN"],a:[1],e:"AWS Direct Connect proporciona una conexión física dedicada entre tus instalaciones y AWS, con rendimiento constante y sin pasar por Internet. Site-to-Site VPN se configura en minutos y cifra el tráfico, pero viaja por Internet público con rendimiento variable.",t:"Dedicada, privada, rendimiento constante → Direct Connect (semanas en aprovisionarse). Rápida y cifrada sobre Internet → Site-to-Site VPN."},
+{d:3,k:"Supervisión",q:"Un administrador quiere recibir una notificación cuando el uso de CPU de una instancia de Amazon EC2 supere el 80 % durante 5 minutos. ¿Qué servicio debe configurar?",o:["AWS CloudTrail","Amazon CloudWatch","AWS Config","AWS Trusted Advisor"],a:[1],e:"Amazon CloudWatch recopila métricas de rendimiento y permite crear alarmas que, por ejemplo, envían una notificación mediante Amazon SNS o activan Auto Scaling. CloudTrail registra llamadas a la API, no métricas de rendimiento.",t:"Métricas, alarmas, registros de aplicaciones y paneles → CloudWatch."},
+{d:3,k:"Infraestructura como código",q:"Una empresa quiere desplegar entornos idénticos de desarrollo, pruebas y producción en varias regiones a partir de plantillas en JSON o YAML, de forma repetible y con control de versiones. ¿Qué servicio debe usar?",o:["AWS CloudFormation","AWS Elastic Beanstalk","AWS Systems Manager","Amazon Lightsail"],a:[0],e:"AWS CloudFormation aprovisiona recursos de AWS a partir de plantillas (infraestructura como código) de forma repetible. Elastic Beanstalk despliega aplicaciones, pero no está pensado para definir cualquier infraestructura; Systems Manager gestiona operaciones sobre recursos existentes; Lightsail ofrece servidores privados virtuales sencillos.",t:"«Plantillas», «infraestructura como código», «repetible» → CloudFormation (o AWS CDK si se usan lenguajes de programación)."},
+{d:3,k:"Integración de aplicaciones",q:"Cuando se realiza un pedido, una aplicación debe enviar el mismo mensaje a la vez a varios sistemas suscritos: un correo electrónico, un SMS y una cola de procesamiento. ¿Qué servicio implementa este patrón de publicación/suscripción?",o:["Amazon SQS","Amazon SNS","AWS Step Functions","Amazon Kinesis Data Streams"],a:[1],e:"Amazon SNS es un servicio de mensajería pub/sub: un mensaje publicado en un tema se entrega a todos los suscriptores (correo, SMS, colas SQS, Lambda, HTTP). En SQS cada mensaje lo procesa un consumidor; Step Functions orquesta flujos de trabajo; Kinesis procesa datos en streaming en tiempo real.",t:"Uno a muchos (fan-out, notificaciones) → SNS. Cola para desacoplar y procesar después → SQS."},
+{d:3,k:"Inteligencia artificial",q:"Una empresa quiere analizar miles de reseñas de clientes para determinar automáticamente si cada una expresa un sentimiento positivo, negativo o neutro. ¿Qué servicio de AWS debe usar?",o:["Amazon Rekognition","Amazon Comprehend","Amazon Polly","Amazon Transcribe"],a:[1],e:"Amazon Comprehend usa procesamiento de lenguaje natural (NLP) para extraer sentimiento, entidades y frases clave de textos. Rekognition analiza imágenes y vídeos; Polly convierte texto en voz; Transcribe convierte voz en texto.",t:"Texto y sentimiento → Comprehend. Imágenes → Rekognition. Texto a voz → Polly. Voz a texto → Transcribe. Traducción → Translate. Chatbots → Lex."},
+{d:3,k:"Inteligencia artificial",q:"Una empresa quiere crear una aplicación de IA generativa que use modelos fundacionales de varios proveedores a través de una única API, sin gestionar infraestructura ni entrenar modelos desde cero. ¿Qué servicio de AWS debe usar?",o:["Amazon SageMaker AI","Amazon Bedrock","Amazon Comprehend","Amazon Lex"],a:[1],e:"Amazon Bedrock es un servicio totalmente gestionado que ofrece modelos fundacionales de varios proveedores (incluidos los de Amazon) mediante una única API. SageMaker AI sirve para crear, entrenar y desplegar tus propios modelos de aprendizaje automático; Comprehend y Lex son servicios de IA para tareas concretas.",t:"IA generativa con modelos fundacionales por API → Bedrock. Construir y entrenar tus propios modelos → SageMaker AI."},
+/* ---------- Dominio 4: Facturación, precios y soporte (8) ---------- */
+{d:4,k:"Opciones de compra de EC2",q:"Una empresa ejecuta trabajos de procesamiento por lotes que pueden interrumpirse y reanudarse sin problemas y cuyo horario es flexible. ¿Qué opción de compra de Amazon EC2 es la MÁS económica?",o:["Instancias bajo demanda","Instancias de spot","Instancias reservadas","Hosts dedicados"],a:[1],e:"Las instancias de spot usan la capacidad sobrante de EC2 con descuentos de hasta el 90 % respecto a bajo demanda, pero AWS puede recuperarlas con un aviso de dos minutos. Son ideales para cargas flexibles y tolerantes a interrupciones. Las reservadas requieren un compromiso de 1 o 3 años; los hosts dedicados son la opción más cara.",t:"«Puede interrumpirse», «flexible», «tolerante a fallos» → spot. Nunca spot para bases de datos críticas o cargas que no admiten interrupciones."},
+{d:4,k:"Opciones de compra de EC2",q:"Una base de datos se ejecutará 24/7 en una instancia de Amazon EC2 de tipo fijo durante los próximos 3 años, sin interrupciones. ¿Qué opción de compra ofrece el MAYOR ahorro?",o:["Instancias bajo demanda","Instancias de spot","Instancias reservadas estándar de 3 años con pago anticipado total","Instancias reservadas convertibles de 1 año sin pago anticipado"],a:[2],e:"Las instancias reservadas estándar con el plazo más largo (3 años) y pago anticipado total ofrecen el mayor descuento (hasta un 72 %). Spot no sirve porque la carga no tolera interrupciones; las convertibles dan flexibilidad a cambio de menos descuento, y sin pago anticipado el descuento también es menor.",t:"Mayor ahorro = plazo más largo + más pago por adelantado + menos flexibilidad (estándar antes que convertible)."},
+{d:4,k:"Savings Plans",q:"Una empresa usa Amazon EC2, AWS Fargate y AWS Lambda, y cambia con frecuencia de familias de instancia y de región. Quiere comprometerse a un gasto por hora constante a cambio de descuentos que se apliquen a todo ese uso. ¿Qué opción debe elegir?",o:["Instancias reservadas estándar","EC2 Instance Savings Plans","Compute Savings Plans","Instancias de spot"],a:[2],e:"Compute Savings Plans aplican el descuento a EC2 (cualquier familia, tamaño, sistema operativo y región), a Fargate y a Lambda a cambio de un compromiso de gasto en USD por hora durante 1 o 3 años. EC2 Instance Savings Plans se limitan a una familia de instancias en una región; las instancias reservadas estándar son aún menos flexibles.",t:"Máxima flexibilidad con descuento + EC2, Fargate y Lambda → Compute Savings Plans."},
+{d:4,k:"Planes de AWS Support",q:"Una empresa ejecuta cargas críticas para el negocio y necesita un Technical Account Manager (TAM) designado y un tiempo de respuesta inferior a 15 minutos cuando un sistema crítico para el negocio está caído. ¿Qué plan de AWS Support cumple estos requisitos con el MENOR coste?",o:["Business","Enterprise On-Ramp","Enterprise","Developer"],a:[2],e:"Solo el plan Enterprise incluye un TAM designado y respuesta en menos de 15 minutos para sistemas críticos caídos. Enterprise On-Ramp ofrece acceso a un grupo de TAM (no designado) y respuesta en 30 minutos; Business responde en menos de 1 hora cuando un sistema de producción está caído.",t:"Caso más grave: Business < 1 h, Enterprise On-Ramp < 30 min, Enterprise < 15 min. TAM designado solo en Enterprise."},
+{d:4,k:"Planes de AWS Support",q:"¿Cuál es el plan de AWS Support MÁS económico que ofrece acceso 24/7 por teléfono, chat y correo electrónico a ingenieros de soporte en la nube y el conjunto completo de comprobaciones de AWS Trusted Advisor?",o:["Basic","Developer","Business","Enterprise On-Ramp"],a:[2],e:"Business es el plan más barato con soporte técnico 24/7 por teléfono, chat y correo, y con todas las comprobaciones de Trusted Advisor. Developer solo ofrece acceso por correo en horario laboral y las comprobaciones básicas; Basic no incluye soporte técnico.",t:"Basic: sin soporte técnico. Developer: correo en horario laboral. Business: 24/7 + Trusted Advisor completo. Enterprise: TAM designado."},
+{d:4,k:"Herramientas de costes",q:"Antes de migrar, una empresa quiere estimar el coste mensual de una arquitectura que todavía no existe en AWS, compuesta por instancias EC2, almacenamiento S3 y una base de datos RDS. ¿Qué herramienta debe usar?",o:["AWS Cost Explorer","AWS Budgets","AWS Pricing Calculator","AWS Cost and Usage Report"],a:[2],e:"AWS Pricing Calculator permite modelar y estimar el coste de servicios que todavía no se han desplegado. Cost Explorer, Budgets y el Cost and Usage Report trabajan con el uso y el gasto reales de recursos que ya existen.",t:"Estimar ANTES de desplegar → Pricing Calculator. Analizar el gasto pasado y su previsión → Cost Explorer. Alertas sobre umbrales → Budgets. Máximo detalle → Cost and Usage Report."},
+{d:4,k:"Herramientas de costes",q:"Un director financiero quiere recibir una alerta por correo electrónico cuando el gasto previsto de AWS para el mes vaya a superar los 5.000 USD. ¿Qué servicio debe configurar?",o:["AWS Budgets","AWS Cost Explorer","AWS Pricing Calculator","AWS Trusted Advisor"],a:[0],e:"AWS Budgets permite definir presupuestos de coste o de uso y enviar alertas cuando el gasto real o el PREVISTO supera un umbral. Cost Explorer visualiza y prevé el gasto, pero no envía alertas de presupuesto; Pricing Calculator estima arquitecturas futuras.",t:"«Alerta» + «umbral» + «presupuesto» → AWS Budgets."},
+{d:4,k:"AWS Organizations",q:"¿Qué DOS beneficios ofrece la facturación unificada de AWS Organizations? (Elija DOS.)",o:["Una sola factura para todas las cuentas de la organización","Combinar el uso de todas las cuentas para alcanzar antes los descuentos por volumen","Acceso gratuito al plan Enterprise Support","Eliminación de todos los cargos por transferencia de datos entre regiones","Un descuento automático del 50 % en instancias bajo demanda"],a:[0,1],e:"La facturación unificada, sin coste adicional, ofrece una única factura y agrega el uso de todas las cuentas para alcanzar antes los niveles de precio por volumen (por ejemplo en S3), además de compartir los descuentos de instancias reservadas y Savings Plans. No incluye soporte gratuito ni elimina cargos de transferencia de datos.",t:"Facturación unificada = una factura + descuentos por volumen combinados + compartir RI y Savings Plans. Y es gratuita."}
+];
+
+const DOM={
+1:{n:"Conceptos de la nube",w:24,tips:["Memoriza las 6 ventajas de la nube y los 6 pilares de Well-Architected con un ejemplo de cada uno.","Aprende las 6 perspectivas del AWS CAF separadas en negocio (Negocio, Personas, Gobernanza) y técnicas (Plataforma, Seguridad, Operaciones).","Repasa las 7 R de migración con un caso práctico de cada una.","Distingue elasticidad, escalabilidad, alta disponibilidad y tolerancia a fallos."]},
+2:{n:"Seguridad y conformidad",w:30,tips:["Dibuja el modelo de responsabilidad compartida para EC2, RDS y Lambda: qué hace AWS y qué haces tú en cada caso.","Haz una tabla de servicios de seguridad: GuardDuty (amenazas), Inspector (vulnerabilidades), Macie (PII en S3), Shield (DDoS), WAF (capa 7), Security Hub (vista central), Detective (investigación).","Practica en la consola de IAM: usuarios, grupos, roles y políticas, y activa MFA en el usuario raíz.","Diferencia CloudTrail (quién hizo qué), CloudWatch (rendimiento) y Config (configuración y conformidad)."]},
+3:{n:"Tecnología y servicios",w:34,tips:["Agrupa los servicios por categoría (cómputo, almacenamiento, bases de datos, redes, análisis, IA) y asocia a cada uno su caso de uso principal.","Aprende las clases de S3 ordenadas por coste de almacenamiento y tiempo de recuperación.","Distingue bases de datos relacionales (RDS, Aurora), NoSQL (DynamoDB), almacén de datos (Redshift) y caché (ElastiCache).","Repasa la infraestructura global: regiones, zonas de disponibilidad, ubicaciones de borde, Local Zones, Wavelength y Outposts."]},
+4:{n:"Facturación, precios y soporte",w:12,tips:["Compara las opciones de compra de EC2: bajo demanda, reservadas, Savings Plans, spot, hosts dedicados e instancias dedicadas.","Memoriza la tabla de planes de soporte: canales, tiempos de respuesta y quién tiene TAM.","Diferencia Pricing Calculator (antes), Cost Explorer (análisis), Budgets (alertas) y Cost and Usage Report (detalle).","Repasa la facturación unificada de AWS Organizations y las etiquetas de asignación de costes."]}
+};
+const KEY="clfc02-sim-v1", MIN=60000, FULL=80*MIN;
+const app=document.getElementById("app");
+let S={phase:"intro"}, tick=null;
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
+const flagSvg=cls=>`<svg class="${cls||""}" aria-hidden="true"><use href="#flg"/></svg>`;
+const L="ABCDE";
+
+function newExam(subset){
+  const ids=subset&&subset.length?subset.slice():Q.map((_,i)=>i);
+  const dur=subset?Math.max(5,Math.round(80*ids.length/Q.length))*MIN:FULL;
+  S={phase:"exam",view:"q",order:shuffle(ids),perm:Q.map(q=>shuffle(q.o.map((_,i)=>i))),ans:{},flag:{},cur:0,start:Date.now(),dur,end:Date.now()+dur,practice:!!subset};
+  save();render();
+}
+
+function render(){
+  clearInterval(tick);
+  if(S.phase==="exam"){ if(Date.now()>=S.end) return finish(); return renderExam(); }
+  if(S.phase==="result") return renderResult();
+  renderIntro();
+}
+
+/* ---------- Intro ---------- */
+function renderIntro(){
+  const cnt=d=>Q.filter(q=>q.d==d).length;
+  app.innerHTML=`<section class="intro"><div class="wrap"><div class="card">
+  <h1>Simulacro de examen AWS Certified Cloud Practitioner (CLF-C02)</h1>
+  <dl class="facts"><div><dt>Preguntas</dt><dd>${Q.length}</dd></div><div><dt>Tiempo</dt><dd>80 min</dd></div><div><dt>Para aprobar</dt><dd>700 / 1000</dd></div><div><dt>Formato</dt><dd>Única y múltiple</dd></div></dl>
+  <h2>Distribución por dominio (igual que la guía oficial)</h2>
+  ${[1,2,3,4].map(d=>`<div class="drow"><b>${DOM[d].n}</b><div class="track"><div class="fill" style="width:${DOM[d].w/34*100}%"></div></div><span class="n">${DOM[d].w} % · ${cnt(d)}</span></div>`).join("")}
+  <h2>Instrucciones</h2>
+  <ul class="rules">
+   <li>El temporizador empieza al pulsar «Comenzar examen» y no se detiene, aunque cierres o recargues la página. Al llegar a cero el examen se entrega automáticamente.</li>
+   <li>Las preguntas de respuesta múltiple indican cuántas opciones elegir, por ejemplo «(Elija DOS.)». No hay puntuación parcial.</li>
+   <li>Las preguntas sin responder cuentan como incorrectas: responde siempre, aunque sea por descarte.</li>
+   <li>Usa «Marcar para revisión» y la pantalla «Revisar todo» para volver a las preguntas dudosas antes de finalizar.</li>
+   <li>Al terminar verás tu puntuación estimada, el rendimiento por dominio y la corrección explicada de cada pregunta.</li>
+  </ul>
+  <div class="acts"><button class="pri" id="go">Comenzar examen</button></div>
+  <p class="small" style="margin-top:22px">Simulacro no oficial con fines de estudio, sin afiliación con Amazon Web Services. El examen real tiene 65 preguntas (50 puntuables y 15 sin puntuar) y dura 90 minutos; aquí entrenas con 80 para ganar margen. La puntuación sobre 1000 es una estimación lineal.</p>
+  </div></div></section>`;
+  document.getElementById("go").onclick=()=>newExam();
+}
+
+/* ---------- Exam ---------- */
+function renderExam(){
+  app.innerHTML=`<div class="shell">
+  <header class="top"><span class="brand">${S.practice?"Práctica de fallos":"Simulacro"} CLF-C02</span><span class="sp"></span><span class="cnt" id="cnt"></span><span class="timer" id="tm" role="timer" aria-label="Tiempo restante"></span></header>
+  <div class="prog"><i id="pg"></i></div>
+  <div class="tool"><label class="flagbox" id="flw"><input type="checkbox" id="fl">${flagSvg()}Marcar para revisión</label><span class="sp"></span><button class="ghost" id="rv">Revisar todo</button></div>
+  <main class="qa" id="qa"></main>
+  <footer class="foot"><button id="pv">Anterior</button><button class="pri" id="nx">Siguiente</button><span class="sp"></span><button class="ghost" id="end">Finalizar examen</button></footer>
+  </div>`;
+  const $=id=>document.getElementById(id);
+  $("pv").onclick=()=>{ if(S.view==="review"){S.view="q";} else if(S.cur>0) S.cur--; save();showQ(); };
+  $("nx").onclick=()=>{ if(S.view==="review"){S.view="q";} else if(S.cur<S.order.length-1) S.cur++; else S.view="review"; save();showQ(); };
+  $("rv").onclick=()=>{ S.view=S.view==="review"?"q":"review"; save();showQ(); };
+  $("end").onclick=confirmEnd;
+  $("fl").onchange=e=>{ const qi=S.order[S.cur]; if(e.target.checked) S.flag[qi]=1; else delete S.flag[qi]; save();showQ(); };
+  $("qa").addEventListener("change",e=>{
+    const t=e.target; if(t.name!=="o") return;
+    const qi=S.order[S.cur], need=Q[qi].a.length, v=+t.value;
+    let sel=(S.ans[qi]||[]).slice();
+    if(need===1) sel=[v];
+    else if(t.checked){ sel.push(v); while(sel.length>need) sel.shift(); }
+    else sel=sel.filter(x=>x!==v);
+    if(sel.length) S.ans[qi]=sel; else delete S.ans[qi];
+    save();showQ();
+    const f=document.querySelector(`#qa input[value="${v}"]`); if(f) f.focus();
+  });
+  $("qa").addEventListener("click",e=>{
+    const c=e.target.closest("[data-go]"); if(c){ S.cur=+c.dataset.go; S.view="q"; save(); showQ(); return; }
+    const f=e.target.closest("[data-f]"); if(f){ S.rf=f.dataset.f; save(); showQ(); }
+  });
+  const upd=()=>{ const r=S.end-Date.now(); const tm=$("tm"); if(!tm) return; tm.textContent=fmt(r); tm.classList.toggle("warn",r<=5*MIN); if(r<=0) finish(); };
+  upd(); tick=setInterval(upd,1000);
+  showQ();
+}
+
+function showQ(){
+  const $=id=>document.getElementById(id);
+  const n=S.order.length, answered=S.order.filter(i=>S.ans[i]).length;
+  $("pg").style.width=(answered/n*100)+"%";
+  if(S.view==="review") return showReview();
+  const qi=S.order[S.cur], q=Q[qi], multi=q.a.length>1, sel=S.ans[qi]||[];
+  $("cnt").textContent=`Pregunta ${S.cur+1} de ${n}`;
+  $("flw").hidden=false; $("fl").checked=!!S.flag[qi];
+  $("pv").hidden=S.cur===0; $("pv").textContent="Anterior"; $("nx").hidden=false;
+  $("nx").textContent=S.cur===n-1?"Ir a la revisión":"Siguiente";
+  $("rv").textContent="Revisar todo";
+  $("qa").innerHTML=`<div class="qbox"><div class="qn">Pregunta ${S.cur+1}${S.flag[qi]?`<span class="fl">${flagSvg()}Marcada</span>`:""}</div>
+  <p class="qt">${q.q}</p>
+  <div class="opts" role="${multi?"group":"radiogroup"}">${S.perm[qi].map((oi,j)=>`<label class="opt${sel.includes(oi)?" on":""}"><input type="${multi?"checkbox":"radio"}" name="o" value="${oi}"${sel.includes(oi)?" checked":""}><span class="L">${L[j]}.</span><span>${q.o[oi]}</span></label>`).join("")}</div></div>`;
+  $("qa").scrollTop=0;
+}
+
+function showReview(){
+  const $=id=>document.getElementById(id);
+  const n=S.order.length, f=S.rf||"all";
+  const un=S.order.filter(i=>!S.ans[i]).length, fl=S.order.filter(i=>S.flag[i]).length;
+  $("cnt").textContent="Pantalla de revisión";
+  $("flw").hidden=true; $("pv").hidden=true; $("nx").hidden=true;
+  $("rv").textContent="Volver a la pregunta "+(S.cur+1);
+  const cells=S.order.map((qi,i)=>({qi,i})).filter(({qi})=>f==="all"||(f==="un"&&!S.ans[qi])||(f==="fl"&&S.flag[qi]));
+  $("qa").innerHTML=`<div class="qbox"><div class="rvh"><h2>Revisión de respuestas</h2><span class="small">${n-un} respondidas · ${un} sin responder · ${fl} marcadas</span></div>
+  <p class="leg"><span><i class="ans"></i>Respondida</span><span><i class="un"></i>Sin responder</span><span>${flagSvg("f").replace("<svg",'<svg style="width:14px;height:14px;fill:var(--flag)"')}Marcada para revisión</span></p>
+  <div class="filt"><button data-f="all" class="${f==="all"?"on":""}">Todas (${n})</button><button data-f="un" class="${f==="un"?"on":""}">Sin responder (${un})</button><button data-f="fl" class="${f==="fl"?"on":""}">Marcadas (${fl})</button></div>
+  ${cells.length?`<div class="grid">${cells.map(({qi,i})=>`<button class="cell ${S.ans[qi]?"ans":"un"}" data-go="${i}" aria-label="Pregunta ${i+1}${S.ans[qi]?"":", sin responder"}${S.flag[qi]?", marcada":""}">${i+1}${S.flag[qi]?flagSvg("f"):""}</button>`).join("")}</div>`:`<div class="empty">No hay preguntas en este filtro.</div>`}
+  </div>`;
+}
+
+function confirmEnd(){
+  const un=S.order.filter(i=>!S.ans[i]).length, fl=S.order.filter(i=>S.flag[i]).length;
+  const ov=document.createElement("div"); ov.className="ov";
+  ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h3 id="dt">¿Finalizar el examen?</h3>
+  ${un?`<p>Tienes <b>${un}</b> ${un===1?"pregunta":"preguntas"} sin responder, que contarán como incorrectas.</p>`:"<p>Has respondido todas las preguntas.</p>"}
+  ${fl?`<p>Tienes <b>${fl}</b> ${fl===1?"pregunta marcada":"preguntas marcadas"} para revisión.</p>`:""}
+  <p class="small">Una vez finalizado no podrás cambiar tus respuestas.</p>
+  <div class="acts"><button id="cx">Seguir con el examen</button><button class="pri" id="ok">Finalizar y ver resultado</button></div></div>`;
+  document.body.appendChild(ov);
+  const close=()=>ov.remove();
+  ov.querySelector("#cx").onclick=close;
+  ov.querySelector("#ok").onclick=()=>{close();finish();};
+  ov.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+  ov.querySelector("#cx").focus();
+}
+
+function finish(){
+  clearInterval(tick);
+  const now=Math.min(Date.now(),S.end);
+  S.phase="result"; S.used=now-S.start; S.rv="bad";
+  save(); window.scrollTo(0,0); render();
+}
+
+/* ---------- Results ---------- */
+function grade(){
+  return S.order.map((qi,i)=>{const q=Q[qi], s=(S.ans[qi]||[]).slice().sort(), c=q.a.slice().sort();
+    return {qi,i,q,s,ok:s.length===c.length&&s.every((v,j)=>v===c[j])}});
+}
+function renderResult(){
+  const R=grade(), n=R.length, ok=R.filter(r=>r.ok).length, pct=ok/n;
+  const score=Math.round(100+900*pct), pass=score>=700;
+  const un=R.filter(r=>!r.s.length).length, fl=S.order.filter(i=>S.flag[i]).length;
+  const doms=[1,2,3,4].map(d=>{const rs=R.filter(r=>r.q.d===d);const c=rs.filter(r=>r.ok).length;return {d,t:rs.length,c,p:rs.length?c/rs.length:null}}).filter(x=>x.t);
+  const weak=doms.filter(x=>x.p<.7).sort((a,b)=>a.p-b.p);
+  const focus=(weak.length?weak:doms.slice().sort((a,b)=>a.p-b.p).slice(0,1)).slice(0,2);
+  const topics={}; R.filter(r=>!r.ok).forEach(r=>topics[r.q.k]=(topics[r.q.k]||0)+1);
+  const tlist=Object.entries(topics).sort((a,b)=>b[1]-a[1]);
+  const wrong=R.filter(r=>!r.ok).map(r=>r.qi);
+  const multiWrong=R.filter(r=>!r.ok&&r.q.a.length>1).length, multiTot=R.filter(r=>r.q.a.length>1).length;
+  const gcol=pass?"#3fbf6e":"#ff6b5e";
+
+  app.innerHTML=`<div class="res">
+  <section class="hero"><div class="wrap">
+   <div>
+    <span class="verdict ${pass?"p":"f"}">${pass?"Aprobado":"No aprobado"}</span>
+    <div class="big">${score}<small> / 1000</small></div>
+    <div class="gauge" aria-label="Puntuación ${score} de 1000; para aprobar 700"><i style="width:${(score-100)/9}%;background:${gcol}"></i><b></b><span>700 para aprobar</span></div>
+    <p style="margin:0;color:#d6dde6;max-width:52ch">${pass?(score>=850?"Resultado sólido. Repasa los fallos y estarás listo para el examen real.":"Has superado el corte, pero con poco margen. Refuerza los dominios marcados antes del examen real."):`Te faltan unos ${Math.max(1,Math.ceil((0.6667*n)-ok))} aciertos para llegar al aprobado. Sigue el plan de mejora de abajo.`}${S.practice?" (Práctica de fallos: la puntuación es solo orientativa.)":""}</p>
+   </div>
+   <div>
+    <dl class="stats">
+     <div><dt>Aciertos</dt><dd>${ok}<small> de ${n} · ${Math.round(pct*100)} %</small></dd></div>
+     <div><dt>Tiempo usado</dt><dd>${fmt(S.used)}<small> de ${fmt(S.dur)}</small></dd></div>
+     <div><dt>Sin responder</dt><dd>${un}</dd></div>
+     <div><dt>Respuesta múltiple</dt><dd>${multiTot-multiWrong}<small> de ${multiTot} bien</small></dd></div>
+    </dl>
+    <div class="acts">${wrong.length?`<button class="pri" id="rp">Practicar solo los fallos (${wrong.length})</button>`:""}<button id="nw">Nuevo simulacro completo</button></div>
+   </div>
+  </div></section>
+
+  <div class="wrap">
+  <section class="sec"><h2>Rendimiento por dominio</h2>
+   ${doms.map(x=>`<div class="dom"><div class="nm"><b>${DOM[x.d].n}</b><span>${DOM[x.d].w} % del examen · ${x.c} de ${x.t} correctas</span></div>
+    <div class="track"><div class="fill ${x.p>=.7?"g":"r"}" style="width:${x.p*100}%"></div><i class="mk" title="70 %"></i></div>
+    <div class="st ${x.p>=.7?"g":"r"}"><em>${Math.round(x.p*100)} %</em>${x.p>=.7?"Cumple las competencias":"Necesita mejorar"}</div></div>`).join("")}
+   <p class="small">La línea vertical marca el 70 %, una referencia razonable para cada dominio.</p>
+  </section>
+
+  <section class="sec"><h2>Plan de mejora</h2>
+   <div class="cols">
+    ${focus.map(x=>`<div class="box"><h3>${weak.length?"Prioridad":"Para afinar"}: ${DOM[x.d].n} (${Math.round(x.p*100)} %)</h3><ul>${DOM[x.d].tips.map(t=>`<li>${t}</li>`).join("")}</ul></div>`).join("")}
+    <div class="box"><h3>Temas que has fallado</h3>${tlist.length?`<div class="chips">${tlist.map(([k,v])=>`<span class="chip">${k}<b>${v}</b></span>`).join("")}</div><p class="small" style="margin:12px 0 0">El número indica cuántas preguntas de ese tema has fallado.</p>`:`<p style="margin:0">Ninguno: has acertado todas las preguntas.</p>`}</div>
+   </div>
+  </section>
+
+  <section class="sec"><h2>Estrategia para el día del examen</h2>
+   <div class="cols">
+    <div class="box"><h3>Lectura de la pregunta</h3><ul>
+     <li>Lee primero la última frase: busca palabras como MÁS económica, MENOR esfuerzo operativo o MÁS segura; deciden entre dos opciones correctas.</li>
+     <li>Subraya mentalmente las palabras clave del escenario: «sin servidores», «interrumpible», «24/7 durante 3 años», «quién hizo».</li>
+     <li>Descarta primero las opciones claramente falsas; suele quedar una disyuntiva entre dos servicios parecidos.</li></ul></div>
+    <div class="box"><h3>Gestión del tiempo y del riesgo</h3><ul>
+     <li>Calcula algo más de un minuto por pregunta; si una te bloquea, márcala y sigue.</li>
+     <li>No dejes ninguna en blanco: no hay penalización por fallar.</li>
+     <li>En las de «Elija DOS» no hay puntuación parcial: valida cada opción por separado.${multiTot&&multiWrong/multiTot>.4?" <b>Has fallado muchas de este tipo: dedícales atención especial.</b>":""}</li>
+     <li>Cambia una respuesta solo si encuentras un motivo concreto; la primera intuición suele ser la buena.</li></ul></div>
+    <div class="box"><h3>Antes de presentarte</h3><ul>
+     <li>Haz al menos dos simulacros completos y apunta por encima de 800 para tener margen.</li>
+     <li>Repasa la guía oficial del examen CLF-C02 y los AWS Skill Builder gratuitos del Cloud Practitioner.</li>
+     <li>Practica en la capa gratuita de AWS: IAM, S3, EC2 y Budgets se entienden mejor tocándolos.</li></ul></div>
+   </div>
+  </section>
+
+  <section class="sec" id="corr"><h2>Corrección detallada</h2>
+   <div class="filt" id="rf"></div>
+   <div id="items"></div>
+  </section>
+  <div class="endacts">${wrong.length?`<button class="pri" id="rp2">Practicar solo los fallos (${wrong.length})</button>`:""}<button id="nw2">Nuevo simulacro completo</button></div>
+  </div></div>`;
+
+  const items=()=>{
+    const f=S.rv||"bad";
+    const list=R.filter(r=>f==="all"||(f==="bad"&&!r.ok)||(f==="good"&&r.ok)||(f==="fl"&&S.flag[r.qi]));
+    const cnt={bad:n-ok,good:ok,fl,all:n};
+    document.getElementById("rf").innerHTML=[["bad","Errores"],["good","Correctas"],["fl","Marcadas"],["all","Todas"]].map(([k,l])=>`<button data-r="${k}" class="${f===k?"on":""}">${l} (${cnt[k]})</button>`).join("");
+    document.getElementById("items").innerHTML=list.length?list.map(r=>{
+      const st=r.ok?["g","Correcta"]:(r.s.length?["b","Incorrecta"]:["b","Sin responder"]);
+      return `<article class="it ${r.ok?"good":"bad"}"><div class="ih"><span class="n">Pregunta ${r.i+1}</span><span class="tag">${DOM[r.q.d].n}</span><span class="tag">${r.q.k}</span>${S.flag[r.qi]?`<span class="tag" style="color:var(--flag)">Marcada</span>`:""}<span class="r ${st[0]}">${st[1]}</span></div>
+      <p class="qt">${r.q.q}</p>
+      <ul class="ro">${S.perm[r.qi].map((oi,j)=>{const c=r.q.a.includes(oi), m=r.s.includes(oi);
+        return `<li class="${c?"c":(m?"w":"")}"><span class="L">${L[j]}.</span><span>${r.q.o[oi]}</span><em>${c&&m?"Tu respuesta · correcta":c?"Respuesta correcta":m?"Tu respuesta":""}</em></li>`}).join("")}</ul>
+      <div class="ex"><b>Por qué.</b> ${r.q.e}</div><div class="tip"><b>Truco para recordarlo.</b> ${r.q.t}</div></article>`}).join(""):`<div class="empty">${f==="bad"?"No has fallado ninguna pregunta.":"No hay preguntas en este filtro."}</div>`;
+  };
+  items();
+  document.getElementById("rf").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;S.rv=b.dataset.r;save();items();});
+  ["rp","rp2"].forEach(id=>{const b=document.getElementById(id); if(b) b.onclick=()=>{window.scrollTo(0,0);newExam(wrong);};});
+  ["nw","nw2"].forEach(id=>{const b=document.getElementById(id); if(b) b.onclick=()=>{window.scrollTo(0,0);newExam();};});
+}
+
+function start(data){
+  const d=data&&data.phase?data:load();
+  if(d&&d.phase&&d.order&&d.order.every(i=>Q[i])) S=d; else S={phase:"intro"};
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
